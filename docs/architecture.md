@@ -1,6 +1,6 @@
 # Warehouse architecture
 
-Status: M03 design draft. The project owner confirms that silver, gold and quality datasets have been created in BigQuery. The project owner confirms deployment and validation of silver.stg_events. Purchase staging SQL is drafted; purchase, fact and dimension objects are not yet confirmed deployed.
+Status: M03 design draft. The project owner confirms that silver, gold and quality datasets have been created in BigQuery. The project owner confirms deployment and validation of silver.stg_events. Both purchase staging views have been deployed by the owner and passed all 14 initial acceptance checks. Core Gold dimension SQL is drafted; Gold objects are not yet confirmed deployed.
 
 ## Layers
 
@@ -92,6 +92,14 @@ See [source profiling](source_profiling.md) for empirical evidence supporting th
 
 Owner-executed validation matched all six baseline metrics: 4,295,584 events, 4,295,584 distinct event keys, 360,129 distinct session keys, 0 invalid core fields, 5,692 purchase events and USD 362,165 raw purchase revenue. This is structural and aggregate validation, not independent commercial ground truth.
 
-## Purchase staging implementation draft
+## Purchase staging implementation
 
-Keep all purchase events, including 906 known unresolved transaction IDs. Generate candidate transaction keys only for usable IDs, without consolidating events. Reconcile at purchase-event grain and classify each event as no_items, incomplete_revenue, reconciled or unreconciled (USD 0.01 tolerance). Unnest item arrays with zero-based offsets to preserve original item observations. Flag invalid product IDs and missing commercial attributes; do not impute or deduplicate. Aggregate each grain separately in validation to avoid fan-out. These draft views are pending execution.
+Keep all purchase events, including 906 known unresolved transaction IDs. Generate candidate transaction keys only for usable IDs, without consolidating events. Reconcile at purchase-event grain and classify each event as no_items, incomplete_revenue, reconciled or unreconciled (USD 0.01 tolerance). Unnest item arrays with zero-based offsets to preserve original item observations. Flag invalid product IDs and missing commercial attributes; do not impute or deduplicate. Aggregate each grain separately in validation to avoid fan-out. Both views are deployed and validated by the owner.
+
+## Purchase staging acceptance results
+
+Owner-executed validation matched all 14 baseline metrics: 5,692 purchase events and distinct event keys; 4,466 candidate transactions; 906 unresolved-ID events; USD 362,165 raw event revenue; 4,241 reconciled, 1,001 unreconciled, 448 incomplete-revenue and 2 no-item events; 16,003 item observations and distinct item keys; 448 invalid-product lines and 448 incomplete item lines; USD 362,110 raw item revenue. These checks confirm structural and aggregate preservation, not independently verified transactions or deduplicated revenue.
+
+## Core Gold dimensions — implementation draft
+
+Start with logical views: dim_date (92 calendar days in the fixed observation window, including any days without events), dim_users (one row per observed pseudonymous identifier with first/last observed dates), and dim_event_types (one row per source event name). First-observed date is not necessarily acquisition date; first-touch timestamp is deferred. Date weekday numbering follows BigQuery DAYOFWEEK (Sunday=1). Validate expected row counts, uniqueness and non-null keys. Referential integrity checks will follow when building the facts. These Gold scripts await execution.
