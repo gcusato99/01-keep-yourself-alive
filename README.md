@@ -37,7 +37,7 @@ dbt transformations and tests, Python-based purchase propensity modeling, automa
 
 ## Project status
 
-Environment setup and initial source profiling complete (M00/M02); business requirements drafted (M01). M03 warehouse architecture in progress; the project owner confirms creation of the silver, gold and quality datasets. The sample contains 4,295,584 events, 270,154 observed user identifiers and 360,129 user-session groups. Fifteen reproducible profiling queries document source key validation and financial data quality issues. M04 has started: silver.stg_events was deployed by the owner and passed all six acceptance checks. Both purchase staging views were deployed by the owner and passed all 14 acceptance checks. Initial Silver staging is complete; the three core Gold dimensions are deployed and validated (92 dates, 270,154 user identifiers, 17 event types). Contextual dimensions are also deployed and validated (49 device, 973 geography and 15 user-acquisition combinations). Event and session fact SQL is drafted, awaiting execution. No dashboard or model has been implemented yet.
+Environment setup and initial source profiling complete (M00/M02); business requirements drafted (M01). M03 warehouse architecture in progress; the project owner confirms creation of the silver, gold and quality datasets. The sample contains 4,295,584 events, 270,154 observed user identifiers and 360,129 user-session groups. Fifteen reproducible profiling queries document source key validation and financial data quality issues. M04 has started: silver.stg_events was deployed by the owner and passed all six acceptance checks. Both purchase staging views were deployed by the owner and passed all 14 acceptance checks. Initial Silver staging is complete; the three core Gold dimensions are deployed and validated (92 dates, 270,154 user identifiers, 17 event types). Contextual dimensions are also deployed and validated (49 device, 973 geography and 15 user-acquisition combinations). Event and session facts are deployed and validated: 4,295,584 events, 360,129 sessions, 5,692 represented purchase events in each fact and zero orphan rows. Commercial fact design and product consistency profiling are in progress. No dashboard or model has been implemented yet.
 
 ## Documentation
 
@@ -58,9 +58,11 @@ Environment setup and initial source profiling complete (M00/M02); business requ
 - [Validated geography dimension](sql/gold/05_dim_geography.sql)
 - [Validated traffic source dimension](sql/gold/06_dim_traffic_source.sql)
 - [Contextual dimension validation](sql/quality/04_validate_context_dimensions.sql)
-- [Event fact draft](sql/gold/07_fact_events.sql)
-- [Session fact draft](sql/gold/08_fact_sessions.sql)
+- [Validated event fact](sql/gold/07_fact_events.sql)
+- [Validated session fact](sql/gold/08_fact_sessions.sql)
 - [Event/session fact validation](sql/quality/05_validate_event_session_facts.sql)
+- [Commercial payload and revenue profiling draft](sql/exploration/16_commercial_payload_and_revenue.sql)
+- [Product attribute profiling draft](sql/exploration/17_product_attribute_consistency.sql)
 
 ## License
 
