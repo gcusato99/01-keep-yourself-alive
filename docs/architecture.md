@@ -1,0 +1,89 @@
+# Warehouse architecture
+
+Status: M03 design draft. The project owner confirms that silver, gold and quality datasets have been created in BigQuery. No staging, fact or dimension objects are confirmed deployed yet.
+
+## Layers
+
+- Source/Bronze: public GA4 historical events (2020-11-01 through 2021-01-31); do not duplicate initially.
+- Silver: normalized event-grain staging, purchase-event staging and item observation staging, retaining source lineage.
+- Gold: conformed dimensions and facts; use a fact constellation, not a single flattened table.
+- Quality: validation results and exceptions.
+- Serving: Power BI and later predictive modeling.
+
+All datasets are in US; run scripts with the intended project selected. GitHub stores reproducible DDL and SQL; BigQuery Sandbox has storage and query limits and 60-day object expiration. Initially use logical staging views to avoid unnecessary persistent data copies; view queries still consume query-processing quota. Later evaluate physical tables based on measured query costs and access patterns. Avoid partition expiration on historical event-date partitions; confirm expiry behavior before materializing historical data. Do not rely on unsupported DML in sandbox.
+
+## Fact grains and measures
+
+| Fact | Grain | Primary key | Measures / attributes |
+|---|---|---|---|
+| fact_events | Observed event | event_key STRING | event_count INT64 (1), event_time TIMESTAMP, event_date DATE, user_key STRING, session_key STRING, event_name STRING, device and geo keys |
+| fact_sessions | Observed user-session pair | session_key STRING | event_count INT64, start and end TIMESTAMP, observed duration FLOAT64, purchase-event count INT64, first observed date DATE, user_key STRING, start-event count INT64, quality flags BOOL |
+| fact_purchases | Candidate consolidated user-transaction with usable ID | transaction_key STRING | representative purchase date DATE, user_key STRING, session_key STRING, candidate revenue (USD), raw event count INT64, reconciliation and conflict flags BOOL |
+| fact_purchase_items | Purchase-event item observation (not deduplicated order line) | purchase_item_key STRING | event_key STRING, array offset INT64, date DATE, user_key STRING, product_key STRING (nullable or unknown), quantity INT64, item revenue and price USD, quality flags BOOL |
+
+Revenue measures retain source FLOAT64 in staging; decide currency precision and NUMERIC conversion rules during implementation. Do not expose raw item observation revenue as deduplicated product sales. A consolidated item fact or separately labeled analytical mart requires explicit payload comparison and representative-record rules. Preserve 906 known unresolved transaction-ID events separately and reconcile with raw totals. Candidate transaction keys are not independently verified orders.
+
+## Conformed dimensions (proposed)
+
+| Dimension | Key | Attributes |
+|---|---|---|
+| dim_date | date_key DATE | year, quarter, month, day, weekday |
+| dim_users | user_key STRING (= user_pseudo_id) | first/last observed dates, first-touch timestamp where reliable |
+| dim_devices | device_key STRING | category, operating system, browser |
+| dim_geography | geography_key STRING | continent, country, region, city |
+| dim_event_types | event_name STRING | event classification |
+| dim_traffic_source | traffic_source_key STRING | user-level acquisition source, medium, campaign; do not confuse with session attribution |
+| dim_products | product_key STRING | usable item_id, canonical name, brand, category; attribute conflict policy pending |
+
+Session attributes will use the first observed event (deterministic tie-break) where appropriate; user acquisition attributes are not session acquisition. Fact event date uses the original source event_date parsed to DATE; UTC event time is preserved separately. Session date uses the date of the first observed event. Dimensions filter fact tables in one-to-many direction. Do not directly join facts of different grain for reporting; aggregate separately or use tested bridge logic. Unknown or invalid dimension members require an explicit policy.
+
+## Logical ERD
+
+```mermaid
+erDiagram
+    DIM_DATE ||--o{ FACT_EVENTS : filters
+    DIM_USERS ||--o{ FACT_EVENTS : identifies
+    DIM_DEVICES ||--o{ FACT_EVENTS : describes
+    DIM_GEOGRAPHY ||--o{ FACT_EVENTS : locates
+    DIM_EVENT_TYPES ||--o{ FACT_EVENTS : classifies
+    DIM_DATE ||--o{ FACT_SESSIONS : filters
+    DIM_USERS ||--o{ FACT_SESSIONS : identifies
+    DIM_DEVICES ||--o{ FACT_SESSIONS : describes
+    DIM_TRAFFIC_SOURCE ||--o{ FACT_SESSIONS : attributes
+    DIM_DATE ||--o{ FACT_PURCHASES : filters
+    DIM_USERS ||--o{ FACT_PURCHASES : identifies
+    DIM_DATE ||--o{ FACT_PURCHASE_ITEMS : filters
+    DIM_USERS ||--o{ FACT_PURCHASE_ITEMS : identifies
+    DIM_PRODUCTS ||--o{ FACT_PURCHASE_ITEMS : describes
+```
+
+## Key conventions
+
+- user_key: original pseudonymous user identifier.
+- session_key: TO_HEX(SHA256(TO_JSON_STRING(STRUCT(user_key, session_id)))).
+- event_key: hash of an ordered named STRUCT with user_key, session_id, event_timestamp_micros and event_name.
+- transaction_key: hash of an ordered named STRUCT with user_key and valid original transaction_id.
+- purchase_item_key: hash of an ordered named STRUCT with event_key and zero-based item offset.
+- Use identical field names, order and data types every time keys are generated. Test uniqueness and referential integrity; never assume a hash proves source key uniqueness.
+
+## Physical design candidates
+
+For physical fact tables, evaluate date partitioning (monthly or daily depending on measured partition sizes) and clustering by common filter keys such as user_key, session_key and event_name. Small tables and dimensions can remain unpartitioned. Logical views cannot be physically partitioned or clustered. Avoid unnecessary copies in the sandbox; measure storage and scan volume before materializing.
+
+## Initial acceptance checks
+
+- Staging has 4,295,584 rows, unique event keys and 360,129 distinct session keys.
+- Required keys and parsed dates are non-null, and purchase event count remains 5,692.
+- Purchase-event revenue remains USD 362,165 at raw grain.
+- Subsequent quality tests reconcile item line counts, flag incomplete and placeholder data, validate referential integrity and keep candidate revenue separate from unresolved-ID revenue.
+- Deferred decisions: session_engaged normalization; product canonical attributes; purchase payload equivalence, candidate consolidation and reporting coverage; cross-date schema checks.
+
+## Implementation order
+
+1. Event staging and basic validation.
+2. Purchase-event and item observation staging, quality flags and reconciliation.
+3. Core dimensions, session and event facts.
+4. Candidate purchase consolidation, product dimensions and validated analytical marts.
+5. Quality tests, documentation and dashboard.
+
+See [source profiling](source_profiling.md) for empirical evidence supporting this draft.
