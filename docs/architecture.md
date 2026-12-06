@@ -1,6 +1,6 @@
 # Warehouse architecture
 
-Status: M03 design draft. The project owner confirms that silver, gold and quality datasets have been created in BigQuery. The project owner confirms deployment and validation of silver.stg_events. Both purchase staging views have been deployed by the owner and passed all 14 initial acceptance checks. Core Gold dimensions have been deployed and validated by the owner; contextual dimension SQL is drafted and awaits execution.
+Status: M03 design draft. The project owner confirms that silver, gold and quality datasets have been created in BigQuery. The project owner confirms deployment and validation of silver.stg_events. Both purchase staging views have been deployed by the owner and passed all 14 initial acceptance checks. Core Gold dimensions have been deployed and validated by the owner; contextual dimensions have also been deployed and validated by the owner. Event and session fact SQL is drafted and awaits execution.
 
 ## Layers
 
@@ -46,9 +46,11 @@ erDiagram
     DIM_DEVICES ||--o{ FACT_EVENTS : describes
     DIM_GEOGRAPHY ||--o{ FACT_EVENTS : locates
     DIM_EVENT_TYPES ||--o{ FACT_EVENTS : classifies
+    DIM_TRAFFIC_SOURCE ||--o{ FACT_EVENTS : attributes
     DIM_DATE ||--o{ FACT_SESSIONS : filters
     DIM_USERS ||--o{ FACT_SESSIONS : identifies
     DIM_DEVICES ||--o{ FACT_SESSIONS : describes
+    DIM_GEOGRAPHY ||--o{ FACT_SESSIONS : locates
     DIM_TRAFFIC_SOURCE ||--o{ FACT_SESSIONS : attributes
     DIM_DATE ||--o{ FACT_PURCHASES : filters
     DIM_USERS ||--o{ FACT_PURCHASES : identifies
@@ -104,6 +106,10 @@ Owner-executed validation matched all 14 baseline metrics: 5,692 purchase events
 
 Start with logical views: dim_date (92 calendar days in the fixed observation window, including any days without events), dim_users (one row per observed pseudonymous identifier with first/last observed dates), and dim_event_types (one row per source event name). First-observed date is not necessarily acquisition date; first-touch timestamp is deferred. Date weekday numbering follows BigQuery DAYOFWEEK (Sunday=1). Validate expected row counts, uniqueness and non-null keys. Referential integrity checks will follow when building the facts. Owner-executed checks confirmed 92 dates, 270,154 user IDs and 17 event names, each with matching distinct key counts and zero NULL keys.
 
-## Contextual dimensions — implementation draft
+## Contextual dimensions — implemented
 
-Generate distinct observed combinations, then hash an ordered named STRUCT with the exact field names and types preserved. Device key fields: device_type, operating_system, browser. Geography key fields: country, region, city (continent deferred because it is not in current staging). Traffic source key fields: acquisition_source, acquisition_medium, acquisition_campaign; these describe user acquisition, not session-specific attribution. Preserve NULL and placeholder attribute values rather than filtering away events; NULL attributes serialize as explicit JSON nulls, giving even an all-NULL combination a non-null deterministic key. Reuse identical expressions when constructing fact foreign keys. These dimensions represent descriptive combinations, not unique physical devices or individual locations. Expected counts are unknown until execution; validate key uniqueness and non-null keys now and fact referential integrity later. Product dimension remains pending attribute-consistency policy.
+Generate distinct observed combinations, then hash an ordered named STRUCT with the exact field names and types preserved. Device key fields: device_type, operating_system, browser. Geography key fields: country, region, city (continent deferred because it is not in current staging). Traffic source key fields: acquisition_source, acquisition_medium, acquisition_campaign; these describe user acquisition, not session-specific attribution. Preserve NULL and placeholder attribute values rather than filtering away events; NULL attributes serialize as explicit JSON nulls, giving even an all-NULL combination a non-null deterministic key. Reuse identical expressions when constructing fact foreign keys. These dimensions represent descriptive combinations, not unique physical devices or individual locations. Owner-executed validation confirmed 49 device combinations, 973 geography combinations and 15 acquisition combinations; each has the same number of distinct keys and zero NULL keys. Fact referential integrity is still pending. Product dimension remains pending attribute-consistency policy.
+
+## Event and session facts — implementation draft
+
+Both facts are initially logical views. fact_events preserves one event per row and uses the exact contextual dimension hash expressions, the original user and event type keys, and source event date as date_key. fact_sessions groups by session_key, user_key and session_id; the earliest observed event determines date, device, geography and acquisition keys (event_key is a deterministic tie-breaker, not a reconstruction of chronological order within timestamp ties). Observed start/end times are min/max event timestamps, not necessarily actual session boundaries. Sum event_count and purchase_event_count to reconcile with source; has_purchase is a session conversion flag independent of transaction ID usability. Session duration is elapsed time, not active engagement. Missing and repeated start-event flags preserve anomalies. Validate uniqueness and expected row counts (4,295,584 and 360,129), represented event and purchase counts (4,295,584 and 5,692 per fact) and zero orphan rows across applicable dimensions. No claim of enforced database foreign-key constraints. These scripts await BigQuery execution. Ordered funnel, engagement normalization and purchase consolidation are deferred.
