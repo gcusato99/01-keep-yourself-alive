@@ -37,11 +37,12 @@ dbt transformations and tests, Python-based purchase propensity modeling, automa
 
 ## Project status
 
-Planning and environment setup. No pipeline, dashboard or model has been implemented yet.
+Environment setup and initial source profiling complete (M00/M02); business requirements drafted (M01). Next: M03 warehouse architecture. The sample contains 4,295,584 events, 270,154 observed user identifiers and 360,129 user-session groups. Fifteen reproducible profiling queries document source key validation and financial data quality issues. No pipeline, dashboard or model has been implemented yet.
 
 ## Documentation
 
 - [Business requirements](docs/business_requirements.md)
+- [Source profiling and findings](docs/source_profiling.md)
 
 ## License
 
