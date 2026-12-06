@@ -37,7 +37,7 @@ dbt transformations and tests, Python-based purchase propensity modeling, automa
 
 ## Project status
 
-Environment setup and initial source profiling complete (M00/M02); business requirements drafted (M01). M03 warehouse architecture in progress; the project owner confirms creation of the silver, gold and quality datasets. The sample contains 4,295,584 events, 270,154 observed user identifiers and 360,129 user-session groups. Fifteen reproducible profiling queries document source key validation and financial data quality issues. M04 has started: silver.stg_events was deployed by the owner and passed all six acceptance checks. Both purchase staging views were deployed by the owner and passed all 14 acceptance checks. Initial Silver staging is complete; the three core Gold dimensions are deployed and validated (92 dates, 270,154 user identifiers, 17 event types). Contextual dimension SQL is drafted and awaits execution. No dashboard or model has been implemented yet.
+Environment setup and initial source profiling complete (M00/M02); business requirements drafted (M01). M03 warehouse architecture in progress; the project owner confirms creation of the silver, gold and quality datasets. The sample contains 4,295,584 events, 270,154 observed user identifiers and 360,129 user-session groups. Fifteen reproducible profiling queries document source key validation and financial data quality issues. M04 has started: silver.stg_events was deployed by the owner and passed all six acceptance checks. Both purchase staging views were deployed by the owner and passed all 14 acceptance checks. Initial Silver staging is complete; the three core Gold dimensions are deployed and validated (92 dates, 270,154 user identifiers, 17 event types). Contextual dimensions are also deployed and validated (49 device, 973 geography and 15 user-acquisition combinations). Event and session fact SQL is drafted, awaiting execution. No dashboard or model has been implemented yet.
 
 ## Documentation
 
@@ -54,10 +54,13 @@ Environment setup and initial source profiling complete (M00/M02); business requ
 - [Validated user dimension](sql/gold/02_dim_users.sql)
 - [Validated event type dimension](sql/gold/03_dim_event_types.sql)
 - [Core dimension validation](sql/quality/03_validate_core_dimensions.sql)
-- [Device dimension draft](sql/gold/04_dim_devices.sql)
-- [Geography dimension draft](sql/gold/05_dim_geography.sql)
-- [Traffic source dimension draft](sql/gold/06_dim_traffic_source.sql)
+- [Validated device dimension](sql/gold/04_dim_devices.sql)
+- [Validated geography dimension](sql/gold/05_dim_geography.sql)
+- [Validated traffic source dimension](sql/gold/06_dim_traffic_source.sql)
 - [Contextual dimension validation](sql/quality/04_validate_context_dimensions.sql)
+- [Event fact draft](sql/gold/07_fact_events.sql)
+- [Session fact draft](sql/gold/08_fact_sessions.sql)
+- [Event/session fact validation](sql/quality/05_validate_event_session_facts.sql)
 
 ## License
 
