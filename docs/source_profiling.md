@@ -152,13 +152,29 @@ The candidate (user_pseudo_id, transaction_id) key resolves observed session and
 
 Placeholder IDs affect 2.80% of item lines. Identical counts of missing quantity, price and revenue do not establish that they occur on the same records. The 810 raw distinct IDs include placeholder values. Do not impute missing commercial attributes as zeros. The raw event revenue sum is USD 362,165; raw item revenue is USD 362,110, a net difference of USD 55 (0.0152%). Aggregate agreement does not imply per-event reconciliation; missing values and offsetting discrepancies may mask issues.
 
-## Next steps
+## Event-grain revenue reconciliation
 
-- Reconcile purchase revenue with item sums at event grain; verify co-occurrence of placeholder IDs and missing commercial fields.
-- Quantify candidate consolidated revenue separately from unresolved-ID revenue.
-- Evaluate candidate event keys and duplicate ambiguity before finalizing fact tables.
-- Compare commercially relevant item payloads before selecting representative records.
+| Metric | Observed value |
+|---|---:|
+| Purchase events | 5692 |
+| Purchases without items | 2 |
+| Purchases with missing item revenue | 448 |
+| Incomplete placeholder item lines | 448 |
+| Reconciled purchases (complete item revenue, tolerance USD 0.01) | 4241 |
+| Unreconciled purchases (complete item revenue) | 1001 |
+| Sum of measurable absolute differences USD | 1099.00 |
+| Maximum measurable absolute difference USD | 4.00 |
+
+All 448 placeholder item lines coincide with missing quantity, USD price and USD revenue, consistent with the earlier individual missing counts. Preserve raw rows and flag incomplete placeholders; exclude them from product-level commercial metrics requiring valid product attributes. The four purchase reconciliation categories reconcile to 5,692 events. The sum and maximum of absolute differences ignore NULL differences and can include partial item sums; they are not complete measures of discrepancy for incomplete purchases. Retain event purchase revenue and item revenue separately, expose reconciliation status and do not manufacture balancing adjustments. The one-cent tolerance is a provisional design choice. The sample is obfuscated and lacks independent order-level truth.
+
+## Event key validation
+
+The composite (user_pseudo_id, session_id, event_timestamp, event_name) uniquely identifies all 4,295,584 observed events. Distinct keys: 4,295,584; repeated keys: 0; excess occurrences: 0; maximum multiplicity: 1. Accept this observed business key for the historical sample and generate a deterministic surrogate identifier from an unambiguous serialization of the four fields. Retest uniqueness during transformations. A purchase item observation can use the originating event key plus the array offset, preserving distinct lines even when product IDs repeat.
+
+## M02 conclusion and deferred implementation checks
+
+Initial source profiling is complete for the MVP. Move to M03 warehouse design. Remaining implementation checks include candidate consolidated revenue separately from unresolved-ID revenue, commercial payload comparisons before selecting representative purchase items, product ID attribute consistency, cross-date schema consistency, and normalization of mixed session_engaged values. These are not treated as resolved. Transaction-level KPIs remain provisional.
 
 ## Reproduction
 
-Run [dataset overview](../sql/exploration/01_dataset_overview.sql), [event distribution](../sql/exploration/02_event_distribution.sql), [core completeness](../sql/exploration/03_core_field_completeness.sql), [source schema](../sql/exploration/04_source_schema.sql), [parameter profiling](../sql/exploration/05_event_parameters.sql), [session extraction](../sql/exploration/06_session_extraction.sql), [session quality](../sql/exploration/07_session_data_quality.sql), [session granularity](../sql/exploration/08_session_granularity.sql), [transaction quality](../sql/exploration/09_transaction_quality.sql), [repeated transaction IDs](../sql/exploration/10_repeated_transaction_ids.sql), [session duration distribution](../sql/exploration/11_session_duration_distribution.sql), [composite transaction key](../sql/exploration/12_composite_transaction_key.sql), and [item data quality](../sql/exploration/13_item_data_quality.sql) in BigQuery.
+Run [dataset overview](../sql/exploration/01_dataset_overview.sql), [event distribution](../sql/exploration/02_event_distribution.sql), [core completeness](../sql/exploration/03_core_field_completeness.sql), [source schema](../sql/exploration/04_source_schema.sql), [parameter profiling](../sql/exploration/05_event_parameters.sql), [session extraction](../sql/exploration/06_session_extraction.sql), [session quality](../sql/exploration/07_session_data_quality.sql), [session granularity](../sql/exploration/08_session_granularity.sql), [transaction quality](../sql/exploration/09_transaction_quality.sql), [repeated transaction IDs](../sql/exploration/10_repeated_transaction_ids.sql), [session duration distribution](../sql/exploration/11_session_duration_distribution.sql), [composite transaction key](../sql/exploration/12_composite_transaction_key.sql), [item data quality](../sql/exploration/13_item_data_quality.sql), [revenue reconciliation](../sql/exploration/14_revenue_reconciliation.sql), and [event key validation](../sql/exploration/15_event_key_validation.sql) in BigQuery.
