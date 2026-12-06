@@ -150,6 +150,34 @@ One row per observed session, including sessions with no funnel events. Session 
 
 Owner-executed results: 360,129 rows and distinct session keys, zero NULL keys and invalid sequences. 77,020 product-view sessions (21.3868% of sessions); 14,380 ordered cart sessions (18.6705% of viewing sessions); 5,187 ordered checkout sessions (36.0709% of cart sessions); 2,778 ordered purchase sessions (53.557% of checkout sessions, 0.7714% of all sessions). Any-purchase sessions 4,848 (1.3462%), of which 2,070 fall outside the strict ordered sequence. The largest proportional stage loss is view-to-cart (81.3295%); the largest absolute loss is session-to-view (283,109 sessions). These are descriptive patterns, not causal explanations. Sixteen warehouse/mart views are validated.
 
-## M05 — Weekly retention mart draft
+## M05 — Weekly retention mart implemented
 
-Assign each pseudonymous user to the Sunday-start calendar week of their first observed event date, not necessarily actual acquisition. Deduplicate user activity by user and calendar week. Build a cohort-by-activity-week grid including zero-activity cells for weeks on or after enrollment, excluding future weeks. Week 0 is enrollment and subsequent weeks indicate observed return during that calendar week, not necessarily consecutive weekly activity. A calendar-week return is not an exact seven-day post-acquisition measure. Sample dates cover 13 full weeks (Nov 1 through Jan 30) plus one partial week (Jan 31); retain partial-week observed counts but set reported retention_rate to NULL for incomplete activity weeks to avoid treating censoring as churn. Last partial cohort is retained in enrollment counts but has no complete-week rate. The cohort population totals 270,154; enrollment counts must equal active users in week 0; later active counts cannot exceed cohort size. Pooled rates weight by eligible cohort users and denominators may change with age, so cross-age comparisons require caution. Initial retention mart, validation and analysis SQL are drafted, pending owner execution.
+Assign each pseudonymous user to the Sunday-start calendar week of their first observed event date, not necessarily actual acquisition. Deduplicate user activity by user and calendar week. Build a cohort-by-activity-week grid including zero-activity cells for weeks on or after enrollment, excluding future weeks. Week 0 is enrollment and subsequent weeks indicate observed return during that calendar week, not necessarily consecutive weekly activity. A calendar-week return is not an exact seven-day post-acquisition measure. Sample dates cover 13 full weeks (Nov 1 through Jan 30) plus one partial week (Jan 31); retain partial-week observed counts but set reported retention_rate to NULL for incomplete activity weeks to avoid treating censoring as churn. Last partial cohort is retained in enrollment counts but has no complete-week rate. The cohort population totals 270,154; enrollment counts must equal active users in week 0; later active counts cannot exceed cohort size. Pooled rates weight by eligible cohort users and denominators may change with age, so cross-age comparisons require caution. The owner executed and validated the retention mart, acceptance and analysis scripts.
+
+## Weekly retention acceptance results
+
+Owner-executed checks: 105 cohort-week rows and distinct keys, 14 cohorts, 270,154 enrolled users matching the dimension, 14 partial-week rows, zero invalid enrollment/population/partial-rate/complete-rate rows. Complete-week enrollment is 267,942; 2,212 users belong to the incomplete final cohort. Seventeen views are validated.
+
+| Week | Eligible cohorts | Eligible users | Active users | Retention % |
+|---:|---:|---:|---:|---:|
+| 0 | 13 | 267942 | 267942 | 100 |
+| 1 | 12 | 248382 | 10600 | 4.2676 |
+| 2 | 11 | 227600 | 4341 | 1.9073 |
+| 3 | 10 | 206148 | 2780 | 1.3485 |
+| 4 | 9 | 183374 | 2200 | 1.1997 |
+| 5 | 8 | 166835 | 1406 | 0.8427 |
+| 6 | 7 | 149005 | 944 | 0.6335 |
+| 7 | 6 | 123852 | 567 | 0.4578 |
+| 8 | 5 | 95783 | 437 | 0.4562 |
+| 9 | 4 | 73792 | 385 | 0.5217 |
+| 10 | 3 | 54155 | 263 | 0.4856 |
+| 11 | 2 | 36310 | 153 | 0.4214 |
+| 12 | 1 | 20078 | 82 | 0.4084 |
+
+Observed weekly return rates are low, but this does not establish permanent churn, lifetime repeat purchase, or causal explanations. Cohort eligibility changes across ages; Week 12 reflects only one cohort. Week 0 is enrollment, not return.
+
+## M05 — Product and acquisition performance marts (draft)
+
+Product mart grain: representative purchase date and valid product ID. Include only complete item lines with positive quantity and nonnegative price/revenue. Report units, line count, distinct candidate transactions containing the product and candidate item revenue. Product dimension contains all usable IDs observed in raw purchase items, so the number of sold products in the consolidated mart may be smaller. Item revenue is distinct from candidate transaction revenue and unresolved-ID events are excluded. Transactions containing a product are non-additive across products. Canonical descriptive attributes remain in dim_products. Expected line count 13,274 and item revenue USD 308,751, subject to acceptance of the additional nonnegative/positive eligibility filters; units and sold-product count are not yet established.
+
+Acquisition mart grain: first observed session date, user acquisition attribute combination, and first observed device attribute combination. Aggregate candidate purchases by session before joining to the session funnel, avoiding fan-out. Include sessions with no purchases. Attribute the candidate revenue to the session date and its first-event acquisition/device context, not necessarily the actual purchase date or session marketing channel. Full-window totals must match 360,129 sessions, 4,848 converting sessions, 77,020 product views, 14,380 ordered carts, 5,187 ordered checkouts, 2,778 ordered completions, 4,466 candidate transactions and USD 308,830 candidate revenue. Conditional rates must be recomputed from counts across selected segments; revenue per session excludes unresolved-ID revenue. Validate composite grain, zero orphans and funnel monotonicity. Draft scripts and analyses await owner execution. No inference of causal channel or device impact; no advertising spend, ROAS or CAC data.
