@@ -1,6 +1,6 @@
 # Warehouse architecture
 
-Status: M03 design draft. The project owner confirms that silver, gold and quality datasets have been created in BigQuery. The project owner confirms deployment and validation of silver.stg_events. Both purchase staging views have been deployed by the owner and passed all 14 initial acceptance checks. Core Gold dimension SQL is drafted; Gold objects are not yet confirmed deployed.
+Status: M03 design draft. The project owner confirms that silver, gold and quality datasets have been created in BigQuery. The project owner confirms deployment and validation of silver.stg_events. Both purchase staging views have been deployed by the owner and passed all 14 initial acceptance checks. Core Gold dimensions have been deployed and validated by the owner; contextual dimension SQL is drafted and awaits execution.
 
 ## Layers
 
@@ -100,6 +100,10 @@ Keep all purchase events, including 906 known unresolved transaction IDs. Genera
 
 Owner-executed validation matched all 14 baseline metrics: 5,692 purchase events and distinct event keys; 4,466 candidate transactions; 906 unresolved-ID events; USD 362,165 raw event revenue; 4,241 reconciled, 1,001 unreconciled, 448 incomplete-revenue and 2 no-item events; 16,003 item observations and distinct item keys; 448 invalid-product lines and 448 incomplete item lines; USD 362,110 raw item revenue. These checks confirm structural and aggregate preservation, not independently verified transactions or deduplicated revenue.
 
-## Core Gold dimensions — implementation draft
+## Core Gold dimensions — implemented
 
-Start with logical views: dim_date (92 calendar days in the fixed observation window, including any days without events), dim_users (one row per observed pseudonymous identifier with first/last observed dates), and dim_event_types (one row per source event name). First-observed date is not necessarily acquisition date; first-touch timestamp is deferred. Date weekday numbering follows BigQuery DAYOFWEEK (Sunday=1). Validate expected row counts, uniqueness and non-null keys. Referential integrity checks will follow when building the facts. These Gold scripts await execution.
+Start with logical views: dim_date (92 calendar days in the fixed observation window, including any days without events), dim_users (one row per observed pseudonymous identifier with first/last observed dates), and dim_event_types (one row per source event name). First-observed date is not necessarily acquisition date; first-touch timestamp is deferred. Date weekday numbering follows BigQuery DAYOFWEEK (Sunday=1). Validate expected row counts, uniqueness and non-null keys. Referential integrity checks will follow when building the facts. Owner-executed checks confirmed 92 dates, 270,154 user IDs and 17 event names, each with matching distinct key counts and zero NULL keys.
+
+## Contextual dimensions — implementation draft
+
+Generate distinct observed combinations, then hash an ordered named STRUCT with the exact field names and types preserved. Device key fields: device_type, operating_system, browser. Geography key fields: country, region, city (continent deferred because it is not in current staging). Traffic source key fields: acquisition_source, acquisition_medium, acquisition_campaign; these describe user acquisition, not session-specific attribution. Preserve NULL and placeholder attribute values rather than filtering away events; NULL attributes serialize as explicit JSON nulls, giving even an all-NULL combination a non-null deterministic key. Reuse identical expressions when constructing fact foreign keys. These dimensions represent descriptive combinations, not unique physical devices or individual locations. Expected counts are unknown until execution; validate key uniqueness and non-null keys now and fact referential integrity later. Product dimension remains pending attribute-consistency policy.
