@@ -1,2 +1,48 @@
-# 01-keep-yourself-alive
-End-to-end digital product intelligence platform for customer behavior, retention and predictive analytics.
+# Keep Yourself Alive
+
+**Project 01 — Digital Product Intelligence Platform**
+
+An end-to-end analytics platform for understanding customer behavior, retention, conversion and commercial performance using public e-commerce event data.
+
+## Business objective
+
+Provide product managers and analysts with consistent, trustworthy metrics to identify conversion bottlenecks, understand customer engagement and support commercial decisions.
+
+## Data source
+
+[Google Analytics 4 public e-commerce sample](https://developers.google.com/analytics/bigquery/web-ecommerce-demo-dataset): obfuscated historical event data from the Google Merchandise Store (November 2020–January 2021).
+
+## Planned architecture
+
+```mermaid
+flowchart LR
+    A[GA4 public events] --> B[BigQuery source]
+    B --> C[SQL staging]
+    C --> D[Dimensional data marts]
+    D --> E[Power BI dashboard]
+    D -. Later phase .-> F[Python predictive models]
+    F -. Later phase .-> G[Streamlit app]
+```
+
+## MVP
+
+- Explore the source schema and establish data quality constraints.
+- Define user, session, purchase and funnel metrics.
+- Build reproducible SQL transformations and dimensional data marts.
+- Validate key metrics and deliver a Power BI dashboard.
+
+## Planned extensions
+
+dbt transformations and tests, Python-based purchase propensity modeling, automated checks with GitHub Actions, and an analytical application.
+
+## Project status
+
+Planning and environment setup. No pipeline, dashboard or model has been implemented yet.
+
+## Documentation
+
+- [Business requirements](docs/business_requirements.md)
+
+## License
+
+See the repository license, if provided. Source data is governed by its own terms.
