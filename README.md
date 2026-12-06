@@ -37,12 +37,16 @@ dbt transformations and tests, Python-based purchase propensity modeling, automa
 
 ## Project status
 
-Environment setup and initial source profiling complete (M00/M02); business requirements drafted (M01). Next: M03 warehouse architecture. The sample contains 4,295,584 events, 270,154 observed user identifiers and 360,129 user-session groups. Fifteen reproducible profiling queries document source key validation and financial data quality issues. No pipeline, dashboard or model has been implemented yet.
+Environment setup and initial source profiling complete (M00/M02); business requirements drafted (M01). M03 warehouse architecture in progress; the project owner confirms creation of the silver, gold and quality datasets. The sample contains 4,295,584 events, 270,154 observed user identifiers and 360,129 user-session groups. Fifteen reproducible profiling queries document source key validation and financial data quality issues. The initial staging view and acceptance query are committed as draft SQL, pending execution and validation in BigQuery. No dashboard or model has been implemented yet.
 
 ## Documentation
 
 - [Business requirements](docs/business_requirements.md)
 - [Source profiling and findings](docs/source_profiling.md)
+- [Warehouse architecture and logical ERD](docs/architecture.md)
+- [Dataset setup](sql/setup/01_create_datasets.sql)
+- [Draft event staging view](sql/staging/01_stg_events.sql)
+- [Event staging validation](sql/quality/01_validate_stg_events.sql)
 
 ## License
 
