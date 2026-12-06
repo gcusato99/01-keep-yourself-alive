@@ -91,12 +91,41 @@ Grouping only by session_id would collapse 10,584 user-session combinations (2.9
 
 There are 5,669 non-null ID purchase events and 1,217 occurrences beyond the first per non-null transaction ID. This is not a count of confirmed duplicate purchases. Investigate identifier reuse across users and sessions, placeholder IDs, revenue consistency, item arrays and timestamp differences before deduplicating. Raw revenue is an event-level sum, not a validated transaction-level KPI. Preserve missing-ID events in staging and establish a documented disposition rather than fabricating transaction identifiers.
 
+## Repeated transaction identifiers
+
+Exercise 10 (top 30 repeated non-null IDs, not an exhaustive grouping report) revealed that the exact placeholder "(not set)" occurs in 883 purchase events, spanning 767 users, 792 user-session pairs, 149 revenue values, 401 serialized item payloads and 883 timestamps, with revenue between USD 0 and 998. Combined with 23 NULL IDs, 906 of 5,692 purchase events (15.92%) have a known unusable transaction ID. The remaining 4,786 purchase events have 4,451 distinct other IDs; 335 occurrences beyond the first per remaining ID are not confirmed duplicates.
+
+| Example ID | Events | Users | Sessions | Distinct revenue values | Distinct item payloads | Distinct timestamps | Revenue range USD |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 333223 | 3 | 2 | 2 | 2 | 3 | 3 | 57–71 |
+| 43463 | 3 | 2 | 2 | 2 | 3 | 3 | 28–128 |
+| 119233 | 4 | 1 | 1 | 1 | 4 | 4 | 177–177 |
+| 940161 | 3 | 1 | 1 | 1 | 1 | 3 | 75–75 |
+
+Non-placeholder IDs are reused across users, and repeated events within a user-session can share revenue but vary in item payload or time. Serialized item payload differences may be metadata or ordering differences, not necessarily different products. Preserve purchase event records, flag known invalid IDs, and investigate composite keys and financial consistency before consolidating or claiming validated transaction revenue. The obfuscated sample does not provide authoritative order-level ground truth.
+
+## Session duration distribution
+
+| Metric | Observed value |
+|---|---:|
+| Total user-session groups | 360129 |
+| Zero duration | 53863 |
+| Over 30 minutes | 7520 |
+| Over 1 hour | 1190 |
+| Over 24 hours | 3 |
+| Approximate median seconds | 14.005889 |
+| Approximate P90 seconds | 610.149764 |
+| Approximate P95 seconds | 1192.196957 |
+| Approximate P99 seconds | 2423.507982 |
+
+The distribution is strongly right-skewed; the median is far below the mean (203.33 seconds). Zero elapsed spans affect 14.96% of groups and spans above 24 hours affect only 3 groups. Thresholds overlap. Preserve observed durations and flag extreme spans; do not infer actual engagement time or delete sessions solely from elapsed time. The 30-minute threshold is a descriptive duration threshold, not an inactivity timeout test.
+
 ## Next steps
 
-- Profile repeated transaction identifiers by user, session, revenue and item payload.
-- Profile duration quantiles and long-session frequency.
-- Investigate item arrays, timestamp ties and event duplicates before designing facts.
+- Quantify candidate transaction key groups and conflicts across all usable-ID purchases, not only the top 30 repeated IDs.
+- Investigate item quality and reconcile event-level purchase revenue with item revenue without multiplying purchase amounts.
+- Evaluate candidate event keys and duplicate ambiguity before finalizing fact tables.
 
 ## Reproduction
 
-Run [dataset overview](../sql/exploration/01_dataset_overview.sql), [event distribution](../sql/exploration/02_event_distribution.sql), [core completeness](../sql/exploration/03_core_field_completeness.sql), [source schema](../sql/exploration/04_source_schema.sql), [parameter profiling](../sql/exploration/05_event_parameters.sql), [session extraction](../sql/exploration/06_session_extraction.sql), [session quality](../sql/exploration/07_session_data_quality.sql), [session granularity](../sql/exploration/08_session_granularity.sql), and [transaction quality](../sql/exploration/09_transaction_quality.sql) in BigQuery.
+Run [dataset overview](../sql/exploration/01_dataset_overview.sql), [event distribution](../sql/exploration/02_event_distribution.sql), [core completeness](../sql/exploration/03_core_field_completeness.sql), [source schema](../sql/exploration/04_source_schema.sql), [parameter profiling](../sql/exploration/05_event_parameters.sql), [session extraction](../sql/exploration/06_session_extraction.sql), [session quality](../sql/exploration/07_session_data_quality.sql), [session granularity](../sql/exploration/08_session_granularity.sql), [transaction quality](../sql/exploration/09_transaction_quality.sql), [repeated transaction IDs](../sql/exploration/10_repeated_transaction_ids.sql), and [session duration distribution](../sql/exploration/11_session_duration_distribution.sql) in BigQuery.
