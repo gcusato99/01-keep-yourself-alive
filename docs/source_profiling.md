@@ -50,12 +50,24 @@ All 4,295,584 rows were checked. Missing counts for user_pseudo_id, event_name, 
 
 The 2021-01-31 daily table has 23 top-level columns. event_date is STRING; event_timestamp is INT64. event_params is an ARRAY of STRUCT containing a STRING key and nested value with string_value, int_value, float_value and double_value fields. device, geo, traffic_source and ecommerce are STRUCTs; items is an ARRAY of STRUCT. No top-level session ID is present. ecommerce contains transaction_id and revenue fields; items includes item_id, item_name, quantity, price and item revenue. Schema inspection is limited to one daily table; consistency across dates is not yet verified. The editor estimated 10 MB for the schema query.
 
+## Nested parameter profiling
+
+On 2021-01-31, 28 parameter names were observed. ga_session_id and ga_session_number each had 26,489 occurrences with integer values; page_location had 26,489 string values. session_engaged had 24,183 occurrences: 21,601 strings and 2,582 integers. Normalize only after inspecting actual values. page_referrer had 20,550 occurrences but only 6,772 populated string values. all_data, gclid, gclsrc and dclid had no populated values in any of the four profiled value fields. Source, medium and campaign each had 6,436 string values; these event parameters should not be conflated with user-level traffic_source. Results are limited to one day.
+
+Session extraction via a correlated subquery preserved event grain in the sample. Multiple event names can share a timestamp; a timestamp alone is not an event key. The sample is not ordered, so chronological analyses must explicitly order by event_timestamp and account for ties. Session IDs are obfuscated identifiers, not reliable timestamps.
+
+## Session parameter quality
+
+Full-period checks returned 4,295,584 events, zero missing integer session IDs, zero events with duplicate session parameter keys, zero non-positive session IDs and 100% completeness. Each observed event has exactly one positive integer session ID. This is a structural check, not proof of semantic correctness.
+
+The proposed session grain is one row per (user_pseudo_id, session_id). Validate global ID reuse, session start multiplicity and duration before finalizing. Editor estimates for exercises 5–7 were 7.7 MB, 6.24 MB and 811.04 MB respectively, not measured billed usage.
+
 ## Next steps
 
-- Inspect nested event parameter keys and validate GA session IDs.
-- Investigate item arrays and establish transaction-level grain.
-- Validate session keys, duplicate events, transaction identifiers and revenue fields.
+- Profile session-key reuse and observed session start counts.
+- Investigate purchase identifiers, missing and repeated transaction IDs, and revenue.
+- Investigate item arrays, timestamp ties, and event duplicates before designing facts.
 
 ## Reproduction
 
-Run [dataset overview](../sql/exploration/01_dataset_overview.sql) [event distribution](../sql/exploration/02_event_distribution.sql), [core completeness](../sql/exploration/03_core_field_completeness.sql) and [source schema](../sql/exploration/04_source_schema.sql) in BigQuery.
+Run [dataset overview](../sql/exploration/01_dataset_overview.sql), [event distribution](../sql/exploration/02_event_distribution.sql), [core completeness](../sql/exploration/03_core_field_completeness.sql) [source schema](../sql/exploration/04_source_schema.sql), [parameter profiling](../sql/exploration/05_event_parameters.sql), [session extraction](../sql/exploration/06_session_extraction.sql), and [session quality](../sql/exploration/07_session_data_quality.sql) in BigQuery.
