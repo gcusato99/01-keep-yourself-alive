@@ -1,6 +1,6 @@
 # Warehouse architecture
 
-Status: M03 design draft. The project owner confirms that silver, gold and quality datasets have been created in BigQuery. No staging, fact or dimension objects are confirmed deployed yet.
+Status: M03 design draft. The project owner confirms that silver, gold and quality datasets have been created in BigQuery. The project owner confirms deployment and validation of silver.stg_events. Purchase staging SQL is drafted; purchase, fact and dimension objects are not yet confirmed deployed.
 
 ## Layers
 
@@ -87,3 +87,11 @@ For physical fact tables, evaluate date partitioning (monthly or daily depending
 5. Quality tests, documentation and dashboard.
 
 See [source profiling](source_profiling.md) for empirical evidence supporting this draft.
+
+## Event staging acceptance results
+
+Owner-executed validation matched all six baseline metrics: 4,295,584 events, 4,295,584 distinct event keys, 360,129 distinct session keys, 0 invalid core fields, 5,692 purchase events and USD 362,165 raw purchase revenue. This is structural and aggregate validation, not independent commercial ground truth.
+
+## Purchase staging implementation draft
+
+Keep all purchase events, including 906 known unresolved transaction IDs. Generate candidate transaction keys only for usable IDs, without consolidating events. Reconcile at purchase-event grain and classify each event as no_items, incomplete_revenue, reconciled or unreconciled (USD 0.01 tolerance). Unnest item arrays with zero-based offsets to preserve original item observations. Flag invalid product IDs and missing commercial attributes; do not impute or deduplicate. Aggregate each grain separately in validation to avoid fan-out. These draft views are pending execution.
