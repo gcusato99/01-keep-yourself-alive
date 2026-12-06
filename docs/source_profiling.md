@@ -62,12 +62,41 @@ Full-period checks returned 4,295,584 events, zero missing integer session IDs, 
 
 The proposed session grain is one row per (user_pseudo_id, session_id). Validate global ID reuse, session start multiplicity and duration before finalizing. Editor estimates for exercises 5–7 were 7.7 MB, 6.24 MB and 811.04 MB respectively, not measured billed usage.
 
+## Session granularity
+
+| Metric | Observed value |
+|---|---:|
+| Distinct (user_pseudo_id, session_id) combinations | 360129 |
+| Distinct session IDs | 349545 |
+| Sessions without a start event | 5272 |
+| Sessions with multiple start events | 105 |
+| Average events per session | 11.93 |
+| Average observed duration (seconds) | 203.33 |
+| Maximum observed duration (seconds) | 402477.090792 |
+
+Grouping only by session_id would collapse 10,584 user-session combinations (2.94% of the composite groups). Adopt the composite business key for observed sessions. Start event multiplicity makes counting start events unreliable. Elapsed time is measured between observed first and last events, not active engagement time. Missing starts, repeated starts and long time spans require profiling; preserve and flag anomalies before deciding exclusions.
+
+## Transaction quality
+
+| Metric | Observed value |
+|---|---:|
+| Purchase events | 5692 |
+| Distinct non-null transaction IDs | 4452 |
+| Missing transaction IDs | 23 |
+| Empty transaction IDs | 0 |
+| Missing USD purchase revenue | 0 |
+| Negative USD purchase revenue | 0 |
+| Purchase events with empty items arrays | 2 |
+| Raw purchase revenue USD | 362165.00 |
+
+There are 5,669 non-null ID purchase events and 1,217 occurrences beyond the first per non-null transaction ID. This is not a count of confirmed duplicate purchases. Investigate identifier reuse across users and sessions, placeholder IDs, revenue consistency, item arrays and timestamp differences before deduplicating. Raw revenue is an event-level sum, not a validated transaction-level KPI. Preserve missing-ID events in staging and establish a documented disposition rather than fabricating transaction identifiers.
+
 ## Next steps
 
-- Profile session-key reuse and observed session start counts.
-- Investigate purchase identifiers, missing and repeated transaction IDs, and revenue.
-- Investigate item arrays, timestamp ties, and event duplicates before designing facts.
+- Profile repeated transaction identifiers by user, session, revenue and item payload.
+- Profile duration quantiles and long-session frequency.
+- Investigate item arrays, timestamp ties and event duplicates before designing facts.
 
 ## Reproduction
 
-Run [dataset overview](../sql/exploration/01_dataset_overview.sql), [event distribution](../sql/exploration/02_event_distribution.sql), [core completeness](../sql/exploration/03_core_field_completeness.sql) [source schema](../sql/exploration/04_source_schema.sql), [parameter profiling](../sql/exploration/05_event_parameters.sql), [session extraction](../sql/exploration/06_session_extraction.sql), and [session quality](../sql/exploration/07_session_data_quality.sql) in BigQuery.
+Run [dataset overview](../sql/exploration/01_dataset_overview.sql), [event distribution](../sql/exploration/02_event_distribution.sql), [core completeness](../sql/exploration/03_core_field_completeness.sql), [source schema](../sql/exploration/04_source_schema.sql), [parameter profiling](../sql/exploration/05_event_parameters.sql), [session extraction](../sql/exploration/06_session_extraction.sql), [session quality](../sql/exploration/07_session_data_quality.sql), [session granularity](../sql/exploration/08_session_granularity.sql), and [transaction quality](../sql/exploration/09_transaction_quality.sql) in BigQuery.
