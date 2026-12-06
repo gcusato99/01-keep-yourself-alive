@@ -120,12 +120,45 @@ Non-placeholder IDs are reused across users, and repeated events within a user-s
 
 The distribution is strongly right-skewed; the median is far below the mean (203.33 seconds). Zero elapsed spans affect 14.96% of groups and spans above 24 hours affect only 3 groups. Thresholds overlap. Preserve observed durations and flag extreme spans; do not infer actual engagement time or delete sessions solely from elapsed time. The 30-minute threshold is a descriptive duration threshold, not an inactivity timeout test.
 
+## Composite transaction key
+
+| Metric | Observed value |
+|---|---:|
+| Candidate user-transaction groups | 4466 |
+| Purchase events with usable IDs | 4786 |
+| Repeated groups | 314 |
+| Groups with multiple sessions | 0 |
+| Groups with multiple revenue values | 0 |
+| Groups with multiple serialized item payloads | 287 |
+| Raw revenue of usable-ID events USD | 330348.00 |
+
+The candidate (user_pseudo_id, transaction_id) key resolves observed session and revenue conflicts for usable IDs. There are 320 additional events beyond the first per group. Of 314 repeated groups, 287 (91.40%) have varying serialized item payloads; commercial differences must be distinguished from array order and metadata differences. A single revenue per group is a candidate consolidation rule, not independently verified order-level ground truth. Raw revenue for the 906 missing/placeholder-ID purchase events is USD 31,817 (difference of raw totals), to be reported separately pending validation.
+
+## Purchase item quality
+
+| Metric | Observed value |
+|---|---:|
+| Raw item lines | 16003 |
+| Distinct raw item IDs | 810 |
+| Missing item IDs | 0 |
+| Placeholder item IDs | 448 |
+| Missing item names | 0 |
+| Missing quantities | 448 |
+| Non-positive quantities | 0 |
+| Missing USD prices | 448 |
+| Negative USD prices | 0 |
+| Missing USD item revenue | 448 |
+| Raw item revenue USD | 362110.00 |
+
+Placeholder IDs affect 2.80% of item lines. Identical counts of missing quantity, price and revenue do not establish that they occur on the same records. The 810 raw distinct IDs include placeholder values. Do not impute missing commercial attributes as zeros. The raw event revenue sum is USD 362,165; raw item revenue is USD 362,110, a net difference of USD 55 (0.0152%). Aggregate agreement does not imply per-event reconciliation; missing values and offsetting discrepancies may mask issues.
+
 ## Next steps
 
-- Quantify candidate transaction key groups and conflicts across all usable-ID purchases, not only the top 30 repeated IDs.
-- Investigate item quality and reconcile event-level purchase revenue with item revenue without multiplying purchase amounts.
+- Reconcile purchase revenue with item sums at event grain; verify co-occurrence of placeholder IDs and missing commercial fields.
+- Quantify candidate consolidated revenue separately from unresolved-ID revenue.
 - Evaluate candidate event keys and duplicate ambiguity before finalizing fact tables.
+- Compare commercially relevant item payloads before selecting representative records.
 
 ## Reproduction
 
-Run [dataset overview](../sql/exploration/01_dataset_overview.sql), [event distribution](../sql/exploration/02_event_distribution.sql), [core completeness](../sql/exploration/03_core_field_completeness.sql), [source schema](../sql/exploration/04_source_schema.sql), [parameter profiling](../sql/exploration/05_event_parameters.sql), [session extraction](../sql/exploration/06_session_extraction.sql), [session quality](../sql/exploration/07_session_data_quality.sql), [session granularity](../sql/exploration/08_session_granularity.sql), [transaction quality](../sql/exploration/09_transaction_quality.sql), [repeated transaction IDs](../sql/exploration/10_repeated_transaction_ids.sql), and [session duration distribution](../sql/exploration/11_session_duration_distribution.sql) in BigQuery.
+Run [dataset overview](../sql/exploration/01_dataset_overview.sql), [event distribution](../sql/exploration/02_event_distribution.sql), [core completeness](../sql/exploration/03_core_field_completeness.sql), [source schema](../sql/exploration/04_source_schema.sql), [parameter profiling](../sql/exploration/05_event_parameters.sql), [session extraction](../sql/exploration/06_session_extraction.sql), [session quality](../sql/exploration/07_session_data_quality.sql), [session granularity](../sql/exploration/08_session_granularity.sql), [transaction quality](../sql/exploration/09_transaction_quality.sql), [repeated transaction IDs](../sql/exploration/10_repeated_transaction_ids.sql), [session duration distribution](../sql/exploration/11_session_duration_distribution.sql), [composite transaction key](../sql/exploration/12_composite_transaction_key.sql), and [item data quality](../sql/exploration/13_item_data_quality.sql) in BigQuery.
