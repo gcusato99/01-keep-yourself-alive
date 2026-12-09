@@ -1,0 +1,41 @@
+{
+  "name": "Keep Yourself Alive",
+  "dataColors": [
+    "#3E6269",
+    "#83A59D",
+    "#C4A46B",
+    "#B86B5E",
+    "#597C91",
+    "#927D68",
+    "#6F8080",
+    "#A9A99A"
+  ],
+  "background": "#FCFBF8",
+  "foreground": "#252825",
+  "tableAccent": "#3E6269",
+  "good": "#3E6269",
+  "neutral": "#C4A46B",
+  "bad": "#B86B5E",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI",
+      "fontSize": 14,
+      "color": "#252825"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#252825"
+    },
+    "callout": {
+      "fontFace": "Segoe UI",
+      "fontSize": 26,
+      "color": "#252825"
+    },
+    "header": {
+      "fontFace": "Segoe UI",
+      "fontSize": 12,
+      "color": "#252825"
+    }
+  }
+}
