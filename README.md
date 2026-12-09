@@ -12,11 +12,7 @@ The focus is on understanding how the layers fit together: source profiling, clo
 
 ## AI-assisted development
 
-ChatGPT is used extensively as a technical mentor and development assistant throughout this project. Its contributions include architecture proposals, SQL and DAX generation, debugging, analytical interpretation, documentation, and repository management, including commits.
-
-My role includes directing the project, configuring the cloud environment, executing queries, validating results against established baselines, implementing the Power BI report, and evaluating technical decisions with AI assistance.
-
-The aim is to understand the reasoning behind each component, not simply to produce a working platform. Implemented components are progressively tested and their assumptions and limitations documented. Output validation does not imply that every AI-generated implementation has been independently reviewed; independent technical review and automated testing remain areas for further work.
+ChatGPT was used for architecture design, code generation, debugging, documentation, and repository management. My role includes project direction, cloud configuration, query execution, data validation, and Power BI implementation.
 
 ## Business objective
 
