@@ -4,6 +4,20 @@
 
 An end-to-end analytics platform for understanding customer behavior, retention, conversion and commercial performance using public e-commerce event data.
 
+## Learning objective
+
+Keep Yourself Alive is the first project in my data portfolio. Its primary purpose is to develop a practical understanding of modern data architecture by building an end-to-end analytics platform, from raw event data to business intelligence.
+
+The focus is on understanding how the layers fit together: source profiling, cloud data warehousing, SQL transformations, dimensional modeling, data quality validation, analytical marts, and semantic models. The project is an iterative learning exercise rather than a claim of independent mastery of every technology involved.
+
+## AI-assisted development
+
+ChatGPT is used extensively as a technical mentor and development assistant throughout this project. Its contributions include architecture proposals, SQL and DAX generation, debugging, analytical interpretation, documentation, and repository management, including commits.
+
+My role includes directing the project, configuring the cloud environment, executing queries, validating results against established baselines, implementing the Power BI report, and evaluating technical decisions with AI assistance.
+
+The aim is to understand the reasoning behind each component, not simply to produce a working platform. Implemented components are progressively tested and their assumptions and limitations documented. Output validation does not imply that every AI-generated implementation has been independently reviewed; independent technical review and automated testing remain areas for further work.
+
 ## Business objective
 
 Provide product managers and analysts with consistent, trustworthy metrics to identify conversion bottlenecks, understand customer engagement and support commercial decisions.
