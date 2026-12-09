@@ -12,7 +12,7 @@ The focus is on understanding how the layers fit together: source profiling, clo
 
 ## AI-assisted development
 
-ChatGPT was used for architecture design, code generation, debugging, documentation, and repository management. My role includes project direction, cloud configuration, query execution, data validation, and Power BI implementation.
+AI was used for architecture design, code generation, debugging, documentation, and repository management. My role includes project direction, cloud configuration, query execution, data validation, and Power BI implementation.
 
 ## Business objective
 
