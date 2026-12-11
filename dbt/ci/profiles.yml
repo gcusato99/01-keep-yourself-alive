@@ -1,0 +1,10 @@
+keep_yourself_alive:
+  target: ci
+  outputs:
+    ci:
+      type: bigquery
+      method: oauth
+      project: ci-placeholder-project
+      dataset: dbt_ci
+      location: US
+      threads: 1
