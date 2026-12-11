@@ -98,7 +98,7 @@ The historical sample covers only three months. Pseudonymous IDs are not necessa
 
 Keep Yourself Alive is the first project in my data portfolio. Its primary purpose is to understand modern data architecture and how source profiling, warehousing, transformations, data quality, BI and introductory predictive analytics fit together. It is an iterative learning exercise rather than a claim of independent mastery of every technology involved.
 
-AI was used for architecture design, code generation, debugging, documentation, and repository management. My role includes project direction, cloud configuration, query execution, data validation, and Power BI implementation. I also executed the predictive notebook and reviewed its results.
+AI was used for architecture design, code generation, debugging, documentation, and repository management. My role includes project direction, cloud configuration, query execution, data validation, and Power BI implementation.
 
 [Business requirements](docs/business_requirements.md) · [dbt implementation](docs/dbt_implementation.md) · [Detailed development log](docs/development_log.md)
 
