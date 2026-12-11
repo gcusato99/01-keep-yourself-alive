@@ -1,0 +1,4 @@
+dbt-core==1.12.8
+dbt-bigquery==1.12.5
+pandas==2.3.3
+db-dtypes==1.9.0
