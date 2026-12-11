@@ -22,16 +22,16 @@ Provide product managers and analysts with consistent, trustworthy metrics to id
 
 [Google Analytics 4 public e-commerce sample](https://developers.google.com/analytics/bigquery/web-ecommerce-demo-dataset): obfuscated historical event data from the Google Merchandise Store (November 2020–January 2021).
 
-## Planned architecture
+## Implemented architecture
 
 ```mermaid
 flowchart LR
     A[GA4 public events] --> B[BigQuery source]
-    B --> C[SQL staging]
-    C --> D[Dimensional data marts]
-    D --> E[Power BI dashboard]
-    D -. Later phase .-> F[Python predictive models]
-    F -. Later phase .-> G[Streamlit app]
+    B --> C[SQL and dbt staging]
+    C --> D[Dimensional facts and marts]
+    D --> E[Power BI dashboard - original SQL views]
+    D --> F[dbt ML feature views]
+    F --> G[Colab - Linear and Logistic Regression]
 ```
 
 ## MVP
@@ -43,15 +43,27 @@ flowchart LR
 
 ## Planned extensions
 
-Python-based purchase propensity modeling and an analytical application. dbt transformations and tests and structural GitHub Actions CI are implemented.
+A live analytical application, authenticated cloud CI/CD and production inference are possible future extensions. The introductory purchase propensity notebook, dbt transformations, data tests and structural GitHub Actions CI are implemented.
 
 ## Project status
 
-Environment setup and initial source profiling complete (M00/M02); business requirements drafted (M01). Initial M03 warehouse architecture complete; the project owner confirms creation of the silver, gold and quality datasets. The sample contains 4,295,584 events, 270,154 observed user identifiers and 360,129 user-session groups. Seventeen reproducible profiling queries document source key validation and financial data quality issues. M04 implementation: silver.stg_events was deployed by the owner and passed all six acceptance checks. Both purchase staging views were deployed by the owner and passed all 14 acceptance checks. Initial Silver staging is complete; the three core Gold dimensions are deployed and validated (92 dates, 270,154 user identifiers, 17 event types). Contextual dimensions are also deployed and validated (49 device, 973 geography and 15 user-acquisition combinations). Event and session facts are deployed and validated: 4,295,584 events, 360,129 sessions, 5,692 represented purchase events in each fact and zero orphan rows. Commercial profiling found 4,466 candidate transactions, USD 308,830 candidate consolidated revenue, USD 21,518 repeated-event revenue and USD 31,817 unresolved-ID raw revenue. All repeated groups agree on normalized commercial payload. Commercial Gold views are deployed and validated: 809 products, 4,466 candidate transactions, 13,274 selected item records, USD 308,751 selected item revenue and zero orphan rows. Initial M04 warehouse is complete (14 validated views). M05 is in progress: daily KPI mart deployed and validated (92 dates, 4,848 converting sessions, 1.3462% observed session conversion, 203.33 seconds average observed duration, USD 69.15 candidate AOV). Nineteen logical views are now validated. The ordered session funnel is deployed and validated (77,020 product-view sessions, 14,380 ordered cart sessions, 5,187 ordered checkout sessions and 2,778 ordered purchase sessions; 0.7714% ordered conversion). Weekly cohort retention is deployed and validated (14 cohorts, 105 cohort-week rows, 270,154 enrolled IDs; complete-week pooled Week 1 return rate 4.2676%). Product and acquisition performance marts are deployed and validated (8,753 product-day rows, 789 sold product IDs, 19,530 units, USD 308,751 candidate item revenue, 18,765 acquisition segments). All five initial analytical marts are complete. M05 Power BI Desktop implementation: eight analytical views imported, six model relationships established, and five report pages built (Executive Overview, Conversion Funnel, Customer Retention, Product Performance, and Acquisition & Devices). Visible full-window headline metrics and selected breakdowns reconcile with BigQuery baselines, with a retention-card formatting adjustment identified. The project owner reports that the conversion page works. The supplied PBIX passed container integrity checks and includes all five report definitions and an embedded model. The reusable theme and report inventory are committed; PBIX upload and independent verification of final filter tests and publication remain pending. No predictive model exists yet.
+Environment setup and initial source profiling complete (M00/M02); business requirements drafted (M01). Initial M03 warehouse architecture complete; the project owner confirms creation of the silver, gold and quality datasets. The sample contains 4,295,584 events, 270,154 observed user identifiers and 360,129 user-session groups. Seventeen reproducible profiling queries document source key validation and financial data quality issues. M04 implementation: silver.stg_events was deployed by the owner and passed all six acceptance checks. Both purchase staging views were deployed by the owner and passed all 14 acceptance checks. Initial Silver staging is complete; the three core Gold dimensions are deployed and validated (92 dates, 270,154 user identifiers, 17 event types). Contextual dimensions are also deployed and validated (49 device, 973 geography and 15 user-acquisition combinations). Event and session facts are deployed and validated: 4,295,584 events, 360,129 sessions, 5,692 represented purchase events in each fact and zero orphan rows. Commercial profiling found 4,466 candidate transactions, USD 308,830 candidate consolidated revenue, USD 21,518 repeated-event revenue and USD 31,817 unresolved-ID raw revenue. All repeated groups agree on normalized commercial payload. Commercial Gold views are deployed and validated: 809 products, 4,466 candidate transactions, 13,274 selected item records, USD 308,751 selected item revenue and zero orphan rows. Initial M04 warehouse is complete (14 validated views). M05 is in progress: daily KPI mart deployed and validated (92 dates, 4,848 converting sessions, 1.3462% observed session conversion, 203.33 seconds average observed duration, USD 69.15 candidate AOV). Nineteen logical views are now validated. The ordered session funnel is deployed and validated (77,020 product-view sessions, 14,380 ordered cart sessions, 5,187 ordered checkout sessions and 2,778 ordered purchase sessions; 0.7714% ordered conversion). Weekly cohort retention is deployed and validated (14 cohorts, 105 cohort-week rows, 270,154 enrolled IDs; complete-week pooled Week 1 return rate 4.2676%). Product and acquisition performance marts are deployed and validated (8,753 product-day rows, 789 sold product IDs, 19,530 units, USD 308,751 candidate item revenue, 18,765 acquisition segments). All five initial analytical marts are complete. M05 Power BI Desktop implementation: eight analytical views imported, six model relationships established, and five report pages built (Executive Overview, Conversion Funnel, Customer Retention, Product Performance, and Acquisition & Devices). Visible full-window headline metrics and selected breakdowns reconcile with BigQuery baselines, with a retention-card formatting adjustment identified. The project owner reports that the conversion page works. The supplied PBIX passed container integrity checks and includes all five report definitions and an embedded model. The reusable theme and report inventory are committed; PBIX upload and independent verification of final filter tests and publication remain pending.
 
-M06 complete: the owner reports all 19 dbt development models and 80 data tests passing in a single integrated build (99 operations). dbt source files and pinned direct dependencies are committed; documentation and lineage were generated locally. GitHub Actions successfully completed credential-free structural validation ([run](https://github.com/gcusato99/01-keep-yourself-alive/actions/runs/48683007685)). CI does not execute BigQuery data tests or deploy to production. The original warehouse remains unchanged; local build artifacts have not been independently inspected.
+M06 warehouse migration complete: the owner reports all 19 dbt development models and 80 data tests passing in a single integrated build (99 operations). dbt source files and pinned direct dependencies are committed; documentation and lineage were generated locally. GitHub Actions successfully completed credential-free structural validation ([run](https://github.com/gcusato99/01-keep-yourself-alive/actions/runs/48683007685)). CI does not execute BigQuery data tests or deploy to production. The original warehouse remains unchanged; local build artifacts have not been independently inspected.
+
+## M07 — Predictive analytics
+
+Three additional dbt views construct a session-level feature dataset (20,077 eligible sessions, 31 candidate predictors). The owner reports all 18 ML tests passing. Together with M06, the project contains 22 dbt models and 98 test definitions; a combined 22-model build has not been independently verified.
+
+The published Colab notebook compares ordinary Linear Regression and L2-regularized Logistic Regression using 11 interpretable predictors. Models were fitted on earlier December observations, selected on later December validation data, and evaluated on 8,164 held-out January sessions. The validation-selected linear model achieved AP 0.3305, ROC-AUC 0.8095, and recall 53.71% while targeting 16.65% of eligible sessions. These are historical predictive results, not evidence of incremental conversions or production readiness.
+
+The notebook retains saved execution results and charts. AI assisted its implementation and documentation; the owner executed it and reviewed the results. More advanced models are future learning work, not part of the published solution.
 
 ## Documentation
+
+- [Predictive analytics methodology and results](docs/predictive_analytics.md)
+- [ML module and reproduction guide](ml/README.md)
+- [Executed purchase propensity notebook](ml/notebooks/01_purchase_propensity.ipynb)
 
 - [Business requirements](docs/business_requirements.md)
 - [Source profiling and findings](docs/source_profiling.md)
