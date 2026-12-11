@@ -52,9 +52,9 @@ The largest proportional funnel loss is between product view and cart. Referral 
 
 ## Power BI report
 
-Five pages cover executive KPIs, conversion funnel, customer retention, product performance, and acquisition & devices. The report was built in Power BI Desktop using eight imported analytical views. The theme, model and measure documentation are available; the PBIX binary and complete filter-test evidence remain pending publication.
+Five pages cover executive KPIs, conversion funnel, customer retention, product performance, and acquisition & devices. The report was built in Power BI Desktop using eight imported analytical views. The downloadable PBIX, theme, model and measure documentation are published. Complete filter-test evidence has not been independently verified.
 
-[Report guide](powerbi/README.md) · [Dashboard design](docs/dashboard_design.md) · [DAX measures](docs/power_bi_measures.md)
+[Download PBIX](powerbi/Keep_Yourself_Alive.pbix?raw=true) · [Report guide](powerbi/README.md) · [Dashboard design](docs/dashboard_design.md) · [DAX measures](docs/power_bi_measures.md)
 
 ## Predictive analytics
 
@@ -79,7 +79,7 @@ The selected model identifies 376 of 700 purchasing sessions by targeting 16.65%
 |---|---|
 | [sql/](sql/) | Source profiling, original warehouse SQL, marts and validation |
 | [dbt/](dbt/) | Reproducible transformations, dependencies and data tests |
-| [powerbi/](powerbi/) | Theme and report reproduction guide |
+| [powerbi/](powerbi/) | Published PBIX, theme and report reproduction guide |
 | [ml/](ml/) | Executed notebook and runtime dependencies |
 | [docs/](docs/) | Requirements, architecture, findings and detailed development history |
 
