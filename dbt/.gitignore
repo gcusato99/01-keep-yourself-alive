@@ -1,4 +1,3 @@
-
 target/
 dbt_packages/
 logs/
@@ -26,3 +25,7 @@ venv/
 application_default_credentials.json
 service-account*.json
 credentials*.json
+
+# Reviewed placeholder profile and local package snapshot
+!ci/profiles.yml
+requirements-lock.txt
