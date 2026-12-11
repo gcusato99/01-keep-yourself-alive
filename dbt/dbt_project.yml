@@ -29,3 +29,5 @@ models:
 
     marts:
       +schema: gold
+    ml:
+      +schema: gold

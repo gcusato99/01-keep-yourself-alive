@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: ml_session_behaviour
+    description: Eligible sessions with behavioural features observed within the first 180 seconds.
+    columns:
+      - name: session_key
+        data_tests:
+          - unique
+          - not_null
+
+      - name: prediction_time
+        data_tests:
+          - not_null
+
+      - name: target_purchase
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+
+  - name: ml_session_history
+    description: Historical customer features using a rolling 30-day lookback.
+    columns:
+      - name: session_key
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('ml_session_behaviour')
+                field: session_key
+
+      - name: previous_sessions_30d
+        data_tests:
+          - not_null
+
+  - name: ml_purchase_propensity
+    description: Combined contextual, behavioural and historical features for purchase classification.
+    columns:
+      - name: session_key
+        data_tests:
+          - unique
+          - not_null
+
+      - name: user_key
+        data_tests:
+          - not_null
+
+      - name: day_of_week
+        data_tests:
+          - not_null
+
+      - name: target_purchase
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
