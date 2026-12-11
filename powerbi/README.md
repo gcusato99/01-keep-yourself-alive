@@ -5,7 +5,7 @@ The five-page Keep Yourself Alive report was built in Power BI Desktop using Imp
 ## Deliverables
 
 - [Report theme](Keep_Yourself_Alive_Theme.json): reusable Power BI theme.
-- PBIX: project owner's local report, received and inspected on 2026-12-09; binary upload to this repository is pending.
+- [Power BI report (PBIX)](Keep_Yourself_Alive.pbix?raw=true): published binary, verified present on main on 2026-12-11.
 
 ## Report structure
 
@@ -23,6 +23,8 @@ Object counts include navigation, text boxes, slicers, cards and charts. The sup
 
 ## Reproduction
 
+To view the existing imported report, download the PBIX and open it in Power BI Desktop. Refresh requires authorized access or repointing the queries.
+
 1. Deploy the BigQuery views in dependency order using the SQL scripts in this repository.
 2. Connect Power BI Desktop to the Gold views using your own Google account and project configuration.
 3. Import the report theme and use the model and measure documentation as a reference.
@@ -32,4 +34,4 @@ The report uses historical obfuscated public GA4 sample data. Review imported da
 
 ## Validation scope
 
-Full-window headline metrics and selected breakdowns were checked against the SQL baselines using report screenshots. The project owner confirmed the conversion page's functionality. Report execution, complete filter-test evidence and publication have not been independently verified here. See [business findings](../docs/business_findings.md) for interpretation and limitations.
+Full-window headline metrics and selected breakdowns were checked against the SQL baselines using report screenshots. The project owner confirmed the conversion page's functionality. Publication is verified. Report execution and complete filter-test evidence have not been independently verified here. See [business findings](../docs/business_findings.md) for interpretation and limitations.
