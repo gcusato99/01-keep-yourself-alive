@@ -8,7 +8,7 @@ Status: M03 design draft. The project owner confirms that silver, gold and quali
 - Silver: normalized event-grain staging, purchase-event staging and item observation staging, retaining source lineage.
 - Gold: conformed dimensions and facts; use a fact constellation, not a single flattened table.
 - Quality: validation results and exceptions.
-- Serving: Power BI and later predictive modeling.
+- Serving: Power BI and introductory predictive analytics in Colab.
 
 All datasets are in US; run scripts with the intended project selected. GitHub stores reproducible DDL and SQL; BigQuery Sandbox has storage and query limits and 60-day object expiration. Initially use logical staging views to avoid unnecessary persistent data copies; view queries still consume query-processing quota. Later evaluate physical tables based on measured query costs and access patterns. Avoid partition expiration on historical event-date partitions; confirm expiry behavior before materializing historical data. Do not rely on unsupported DML in sandbox.
 
@@ -185,3 +185,21 @@ Acquisition mart grain: first observed session date, user acquisition attribute 
 ## Performance mart acceptance results
 
 Owner-executed results: 8,753 product-day rows and distinct keys, 789 products, 13,274 lines, 19,530 units, USD 308,751 item revenue and zero product orphan rows. 18,765 acquisition segment rows and distinct keys, 360,129 sessions, 4,848 converting sessions, 77,020 product views, 14,380 ordered carts, 5,187 ordered checkouts, 2,778 ordered completions, 4,466 candidate transactions, USD 308,830 candidate revenue, zero orphan rows and zero invalid funnel segments. All established baselines reconcile. 19 validated views (3 Silver, 7 dimensions, 4 facts, 5 marts). Initial SQL analytical layer complete; Power BI serving stage pending. See [business findings](business_findings.md) and [dashboard design](dashboard_design.md).
+
+## M07 — Predictive feature layer (implemented)
+
+The dbt-managed development warehouse adds three logical views in dbt_dev_gold: ml_session_behaviour (eligibility, first 180 seconds of activity and target), ml_session_history (30-day historical session and purchase features), and ml_purchase_propensity (one row per eligible session, contextual dimension joins). The combined dataset has 20,077 rows and 31 candidate predictors. The published notebook selects 11 predictors and uses a chronological fitting/validation/test split with a 24-hour outcome horizon and purged boundaries.
+
+```mermaid
+flowchart LR
+    A[Gold fact_events and fact_sessions] --> B[ml_session_behaviour]
+    A --> C[ml_session_history]
+    D[Gold fact_purchases] --> C
+    B --> C
+    B --> E[ml_purchase_propensity]
+    C --> E
+    F[Contextual dimensions] --> E
+    E --> G[Colab regression notebook]
+```
+
+This is an offline historical feature dataset, not a live serving endpoint. Historical session completion and consolidation are retrospective proxies; stricter point-in-time availability must be verified before production use. The original Gold views continue serving Power BI. See [predictive analytics](predictive_analytics.md) for results, split rules and limitations.
