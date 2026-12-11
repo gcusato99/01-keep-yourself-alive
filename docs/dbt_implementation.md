@@ -56,3 +56,9 @@ The fixed historical snapshot permits exact baseline tests. These are not approp
 - [Original architecture and baselines](architecture.md)
 - [SQL transformations](../sql/)
 - [Power BI report](../powerbi/README.md)
+
+## M07 extension
+
+Three additional view models in models/ml are deployed to dbt_dev_gold. The owner reports successful execution of 15 generic and three singular ML tests (18 total); the final feature dataset reconciles to 20,077 rows, 2,070 positives, 11,757 December development rows, 8,164 January test rows and 156 outer boundary exclusions. An internal December split is implemented in Python.
+
+The combined repository now contains 22 models and 98 test definitions (19+3 models, 80+18 tests). M06 and M07 test results were reported separately; no new integrated full build is claimed. CI remains credential-free structural validation only. See [M07 methodology](predictive_analytics.md).
