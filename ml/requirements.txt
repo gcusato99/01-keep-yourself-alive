@@ -1,0 +1,9 @@
+# Colab runtime; recorded versions pinned, others not locked.
+pandas==2.2.3
+scikit-learn==1.6.1
+numpy
+matplotlib
+seaborn
+google-cloud-bigquery
+db-dtypes
+pyarrow
