@@ -1,0 +1,79 @@
+version: 2
+
+models:
+  - name: dim_products
+    description: Canonical product attributes.
+    columns:
+      - name: product_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fact_purchases
+    description: Consolidated candidate transactions.
+    columns:
+      - name: transaction_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fact_purchase_items
+    description: Representative purchase item observations.
+    columns:
+      - name: purchase_item_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: mart_daily_kpis
+    description: Daily executive performance indicators.
+    columns:
+      - name: date_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: mart_session_funnel
+    description: Chronologically ordered session purchase journeys.
+    columns:
+      - name: session_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: mart_customer_retention
+    description: Weekly cohort enrollment and return behaviour.
+    columns:
+      - name: cohort_week
+        data_tests:
+          - not_null
+
+      - name: activity_week
+        data_tests:
+          - not_null
+
+  - name: mart_product_performance
+    description: Daily product sales and commercial performance.
+    columns:
+      - name: date_key
+        data_tests:
+          - not_null
+
+      - name: product_key
+        data_tests:
+          - not_null
+
+  - name: mart_acquisition_performance
+    description: Daily acquisition and device performance.
+    columns:
+      - name: date_key
+        data_tests:
+          - not_null
+
+      - name: traffic_source_key
+        data_tests:
+          - not_null
+
+      - name: device_key
+        data_tests:
+          - not_null

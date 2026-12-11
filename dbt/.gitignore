@@ -1,0 +1,28 @@
+
+target/
+dbt_packages/
+logs/
+.env
+# Generated dbt artifacts
+target/
+dbt_packages/
+logs/
+
+# Local connection configuration
+profiles.yml
+.user.yml
+.env
+.env.*
+
+# Python generated files
+__pycache__/
+*.pyc
+
+# Local environments
+.venv/
+venv/
+
+# Credentials
+application_default_credentials.json
+service-account*.json
+credentials*.json

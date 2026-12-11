@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: stg_purchase_events
+    description: Raw purchase events with transaction quality and revenue reconciliation.
+
+    columns:
+      - name: event_key
+        data_tests:
+          - unique
+          - not_null
+
+      - name: transaction_id_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['missing', 'placeholder', 'usable']
+
+      - name: reconciliation_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - reconciled
+                  - unreconciled
+                  - incomplete_revenue
+                  - no_items
+
+  - name: stg_purchase_items
+    description: Individual product observations extracted from purchase events.
+
+    columns:
+      - name: purchase_item_key
+        data_tests:
+          - unique
+          - not_null
+
+      - name: event_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_purchase_events')
+                field: event_key

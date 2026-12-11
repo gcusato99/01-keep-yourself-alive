@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: stg_events
+    description: Standardized GA4 event data with one row per observed event.
+
+    columns:
+      - name: event_key
+        description: Unique event identifier generated from a composite hash.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: session_key
+        description: Identifier combining user and session information.
+        data_tests:
+          - not_null
+
+      - name: user_key
+        description: Pseudonymous GA4 user identifier.
+        data_tests:
+          - not_null
+
+      - name: session_id
+        description: Session identifier extracted from event parameters.
+        data_tests:
+          - not_null
+
+      - name: event_date
+        description: Date of the recorded event.
+        data_tests:
+          - not_null

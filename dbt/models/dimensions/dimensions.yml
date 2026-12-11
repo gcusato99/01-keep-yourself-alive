@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar dimension for the historical observation period.
+    columns:
+      - name: date_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_users
+    description: Observed pseudonymous users and their activity dates.
+    columns:
+      - name: user_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_event_types
+    description: Classification of recorded website interactions.
+    columns:
+      - name: event_name
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_devices
+    description: Distinct device, operating system and browser combinations.
+    columns:
+      - name: device_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_geography
+    description: Distinct country, region and city combinations.
+    columns:
+      - name: geography_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_traffic_source
+    description: Original user acquisition source, medium and campaign.
+    columns:
+      - name: traffic_source_key
+        data_tests:
+          - unique
+          - not_null
