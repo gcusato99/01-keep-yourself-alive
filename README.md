@@ -1,12 +1,14 @@
-# Keep Yourself Alive
+# Keep Yourself Alive | E-commerce conversion analysis
 
-**Project 01 · Digital Product Intelligence Platform**
+**Where do shoppers leave the purchase funnel?** The biggest drop came between viewing a product and adding it to the cart. Only 18.67% progressed. I would start by comparing this step across devices and product categories before testing changes to product pages.
 
-An end-to-end analytics learning project that transforms public e-commerce event data into a validated cloud warehouse, a business intelligence report and an introductory purchase propensity model.
+![Conversion summary for 360,129 sessions, with 81.33% drop-off from product view to cart](docs/conversion-summary.svg)
 
-## Business problem
+[Business findings](docs/business_findings.md) · [Power BI report](powerbi/Keep_Yourself_Alive.pbix?raw=true) · [SQL and dbt modelling](docs/dbt_implementation.md) · [Data quality checks](docs/source_profiling.md)
 
-How can product and commercial teams understand customer journeys, identify conversion bottlenecks and prioritize opportunities using consistent metrics?
+**My contribution:** I directed the project, configured BigQuery, ran queries, validated results and built the five-page Power BI report. The development notes below describe where I used AI assistance.
+
+## Data and methods
 
 | Source scale | Warehouse | Serving |
 |---|---|---|
